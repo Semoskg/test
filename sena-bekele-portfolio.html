@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Sena Bekele — Product & Interface Designer</title>
+<meta name="description" content="Portfolio of Sena Bekele, a UI/UX designer weaving calm, durable software for fintech, logistics and culture — from Addis Ababa, for everywhere." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Hanken+Grotesk:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   TOKENS — "Night Loom"
+   ink (highland dusk) / bone (cotton) / gold (meskel) / madder
+   ============================================================ */
+:root{
+  --ink:        #131020;
+  --ink-2:      #1b1630;
+  --ink-3:      #241d3e;
+  --bone:       #ece5d8;
+  --dim:        #8d86a3;
+  --gold:       #e2a93e;
+  --madder:     #c4513a;
+  --hairline:   rgba(236,229,216,.13);
+  --display:    "Bricolage Grotesque", "Arial Black", sans-serif;
+  --body:       "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --mono:       "Space Mono", "Courier New", monospace;
+  --pad:        clamp(20px, 4.5vw, 72px);
+  --ease-out:   cubic-bezier(.19,1,.22,1);
+}
+
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+html{ scroll-behavior:smooth; }
+html,body{ background:var(--ink); }
+body{
+  font-family:var(--body);
+  font-weight:300;
+  color:var(--bone);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+  line-height:1.55;
+}
+::selection{ background:var(--gold); color:var(--ink); }
+a{ color:inherit; text-decoration:none; }
+:focus-visible{ outline:2px solid var(--gold); outline-offset:4px; border-radius:2px; }
+
+/* ============================================================
+   LOADER
+   ============================================================ */
+#loader{
+  position:fixed; inset:0; z-index:60;
+  background:var(--ink);
+  display:flex; flex-direction:column;
+  justify-content:flex-end;
+  padding:var(--pad);
+}
+#loader .loom-row{
+  display:flex; align-items:baseline; justify-content:space-between;
+  gap:16px; margin-bottom:18px;
+}
+#loader .loom-word{
+  font-family:var(--mono); font-size:11px; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--dim);
+}
+#loader .count{
+  font-family:var(--display);
+  font-weight:250; font-size:clamp(64px, 14vw, 160px);
+  line-height:.9; color:var(--bone);
+  font-variant-numeric:tabular-nums;
+}
+#loader .count em{ font-style:normal; color:var(--gold); }
+#loader .thread-track{
+  height:1px; background:var(--hairline); position:relative; overflow:visible;
+}
+#loader .thread-fill{
+  position:absolute; left:0; top:0; height:1px; width:100%;
+  background:linear-gradient(90deg, var(--madder), var(--gold));
+  transform:scaleX(0); transform-origin:left center;
+}
+
+/* ============================================================
+   THREE.JS CANVAS — the loom
+   ============================================================ */
+#loom{
+  position:fixed; inset:0; z-index:0;
+  width:100%; height:100%;
+  pointer-events:none;
+}
+
+/* fine woven grain over everything */
+body::after{
+  content:""; position:fixed; inset:0; z-index:55; pointer-events:none;
+  opacity:.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+nav{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:clamp(16px,2.4vw,28px) var(--pad);
+  opacity:0;
+}
+.no-js nav, .reduced nav{ opacity:1; }
+nav .logo{
+  font-family:var(--mono); font-weight:700; font-size:13px;
+  letter-spacing:.14em; color:var(--bone);
+}
+nav .logo sup{ color:var(--gold); font-weight:400; }
+nav ul{ display:flex; gap:clamp(16px,3vw,40px); list-style:none; }
+nav ul a{
+  font-family:var(--mono); font-size:11px; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--dim);
+  padding:12px 2px; /* generous tap target */
+  position:relative; transition:color .35s var(--ease-out);
+}
+nav ul a::after{
+  content:""; position:absolute; left:0; bottom:8px; height:1px; width:100%;
+  background:var(--gold); transform:scaleX(0); transform-origin:right center;
+  transition:transform .45s var(--ease-out);
+}
+nav ul a:hover{ color:var(--bone); }
+nav ul a:hover::after{ transform:scaleX(1); transform-origin:left center; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+header{
+  position:relative; z-index:2;
+  min-height:100svh;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:0 var(--pad) clamp(24px,4vh,48px);
+}
+.hero-eyebrow{
+  font-family:var(--mono); font-size:clamp(10px,1.4vw,12px);
+  letter-spacing:.24em; text-transform:uppercase; color:var(--gold);
+  margin-bottom:clamp(14px,2.5vh,26px);
+  display:flex; align-items:center; gap:14px;
+}
+.hero-eyebrow::before{
+  content:""; width:34px; height:1px; background:var(--gold); display:inline-block;
+}
+h1{
+  font-family:var(--display);
+  font-weight:640;
+  font-size:clamp(56px, 14.5vw, 218px);
+  line-height:.86;
+  letter-spacing:-.025em;
+  text-transform:uppercase;
+  color:var(--bone);
+}
+h1 .h-line{ display:block; overflow:hidden; }
+h1 .h-inner{ display:block; will-change:transform; }
+h1 .outline{
+  color:transparent;
+  -webkit-text-stroke:1.5px var(--bone);
+  font-weight:300;
+  font-stretch:90%;
+}
+h1 .outline .tick{
+  color:var(--madder); -webkit-text-stroke:0; font-weight:640;
+}
+.hero-foot{
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  gap:clamp(18px,3vw,48px);
+  align-items:end;
+  margin-top:clamp(22px,4vh,44px);
+  padding-top:clamp(16px,2.5vh,26px);
+  border-top:1px solid var(--hairline);
+}
+.hero-foot p{
+  max-width:46ch; font-size:clamp(15px,1.5vw,18px); color:var(--bone);
+}
+.hero-foot p b{ font-weight:500; color:var(--gold); }
+.hero-meta{
+  display:flex; flex-wrap:wrap; gap:10px 28px; justify-content:flex-end;
+  font-family:var(--mono); font-size:11px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--dim);
+}
+.hero-meta span b{ color:var(--bone); font-weight:400; }
+.dot{
+  display:inline-block; width:7px; height:7px; border-radius:50%;
+  background:var(--gold); margin-right:8px;
+  animation:pulse 2.2s infinite;
+}
+@keyframes pulse{ 50%{ opacity:.25; } }
+.scroll-cue{
+  position:absolute; right:var(--pad); top:50%;
+  font-family:var(--mono); font-size:10px; letter-spacing:.3em;
+  color:var(--dim); writing-mode:vertical-rl;
+  display:flex; align-items:center; gap:10px;
+}
+.scroll-cue::after{
+  content:""; width:1px; height:46px;
+  background:linear-gradient(var(--dim), transparent);
+  animation:drop 1.8s var(--ease-out) infinite;
+}
+@keyframes drop{
+  0%{ transform:scaleY(0); transform-origin:top; }
+  55%{ transform:scaleY(1); transform-origin:top; }
+  56%{ transform-origin:bottom; }
+  100%{ transform:scaleY(0); transform-origin:bottom; }
+}
+
+/* ============================================================
+   SHARED SECTION CHROME
+   ============================================================ */
+section{ position:relative; z-index:2; padding:clamp(84px,14vh,170px) var(--pad); }
+.sec-head{
+  display:flex; align-items:baseline; justify-content:space-between;
+  gap:16px; margin-bottom:clamp(36px,6vh,72px);
+}
+.sec-head h2{
+  font-family:var(--display); font-weight:560; text-transform:uppercase;
+  letter-spacing:-.02em; font-size:clamp(30px,5vw,64px); line-height:1;
+}
+.sec-head .kicker{
+  font-family:var(--mono); font-size:11px; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--dim); white-space:nowrap;
+}
+.sec-head .kicker i{ font-style:normal; color:var(--gold); }
+
+/* ============================================================
+   WORK
+   ============================================================ */
+#work{ background:linear-gradient(var(--ink) 0%, var(--ink-2) 18%, var(--ink-2) 100%); }
+.project{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(96px,140px);
+  gap:clamp(16px,3vw,56px);
+  align-items:center;
+  padding:clamp(24px,4vh,40px) 0;
+  border-top:1px solid var(--hairline);
+  position:relative;
+  cursor:pointer;
+}
+.project:last-of-type{ border-bottom:1px solid var(--hairline); }
+.project .p-meta{
+  display:flex; gap:10px 22px; flex-wrap:wrap; align-items:baseline;
+  font-family:var(--mono); font-size:11px; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--dim);
+  margin-bottom:10px;
+}
+.project .p-meta .yr{ color:var(--gold); }
+.project h3{
+  font-family:var(--display); font-weight:520;
+  font-size:clamp(28px,5.4vw,72px); line-height:1;
+  letter-spacing:-.02em; text-transform:uppercase;
+  transition:transform .6s var(--ease-out), color .4s;
+}
+.project p.blurb{
+  margin-top:10px; max-width:52ch;
+  font-size:clamp(14px,1.4vw,16px); color:var(--dim);
+}
+.plate{
+  aspect-ratio:3/4; width:100%; border-radius:6px; overflow:hidden;
+  background:var(--ink-3); border:1px solid var(--hairline);
+  transition:transform .6s var(--ease-out), box-shadow .6s var(--ease-out);
+}
+.plate svg{ width:100%; height:100%; display:block; }
+@media (hover:hover){
+  .project:hover h3{ transform:translateX(14px); color:var(--gold); }
+  .project:hover .plate{
+    transform:rotate(-3deg) scale(1.06);
+    box-shadow:0 24px 60px -18px rgba(0,0,0,.7);
+  }
+}
+.work-cta{
+  margin-top:clamp(28px,5vh,52px);
+  font-family:var(--mono); font-size:11px; letter-spacing:.2em;
+  text-transform:uppercase; color:var(--dim);
+}
+.work-cta a{ color:var(--bone); border-bottom:1px solid var(--gold); padding-bottom:3px; }
+
+/* ============================================================
+   PRACTICE
+   ============================================================ */
+#practice .manifesto{
+  font-family:var(--display); font-weight:420;
+  font-size:clamp(26px,4.6vw,58px); line-height:1.18;
+  letter-spacing:-.015em; max-width:24ch;
+}
+#practice .manifesto .w{ opacity:.14; display:inline-block; }
+#practice .manifesto .accent{ color:var(--gold); font-style:italic; font-weight:520; }
+.loom-steps{
+  margin-top:clamp(52px,9vh,110px);
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:clamp(18px,2.5vw,36px);
+}
+.step{ border-top:1px solid var(--hairline); padding-top:18px; }
+.step .s-no{
+  font-family:var(--mono); font-size:11px; color:var(--madder);
+  letter-spacing:.2em; display:block; margin-bottom:14px;
+}
+.step h4{
+  font-family:var(--display); font-weight:540; text-transform:uppercase;
+  font-size:clamp(17px,1.8vw,22px); letter-spacing:.01em; margin-bottom:8px;
+}
+.step p{ font-size:14px; color:var(--dim); max-width:30ch; }
+.tools{
+  margin-top:clamp(52px,9vh,100px);
+  display:flex; flex-wrap:wrap; gap:10px;
+}
+.tools span{
+  font-family:var(--mono); font-size:11px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--dim);
+  border:1px solid var(--hairline); border-radius:999px;
+  padding:10px 16px;
+  transition:color .3s, border-color .3s;
+}
+@media (hover:hover){
+  .tools span:hover{ color:var(--gold); border-color:var(--gold); }
+}
+
+/* ============================================================
+   FOOTER / CONTACT
+   ============================================================ */
+footer{
+  position:relative; z-index:2;
+  background:var(--ink-2);
+  padding:clamp(90px,16vh,190px) var(--pad) clamp(28px,4vh,44px);
+  border-top:1px solid var(--hairline);
+  overflow:hidden;
+}
+footer .f-kicker{
+  font-family:var(--mono); font-size:11px; letter-spacing:.24em;
+  text-transform:uppercase; color:var(--gold); margin-bottom:22px;
+}
+footer .f-title{
+  font-family:var(--display); font-weight:600; text-transform:uppercase;
+  font-size:clamp(40px,9vw,140px); line-height:.92; letter-spacing:-.02em;
+  margin-bottom:clamp(36px,7vh,72px);
+}
+footer .f-title em{
+  font-style:italic; font-weight:300; color:transparent;
+  -webkit-text-stroke:1.2px var(--bone);
+}
+.email-btn{
+  display:inline-flex; align-items:center; gap:16px;
+  font-family:var(--mono); font-size:clamp(13px,1.8vw,17px);
+  letter-spacing:.08em; color:var(--ink);
+  background:var(--gold); border-radius:999px;
+  padding:clamp(16px,2.2vw,22px) clamp(24px,3.4vw,40px);
+  transition:background .35s, transform .35s var(--ease-out);
+  will-change:transform;
+}
+.email-btn:hover{ background:var(--bone); }
+.email-btn svg{ width:16px; height:16px; }
+.f-grid{
+  margin-top:clamp(64px,11vh,120px);
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end;
+  gap:22px;
+  border-top:1px solid var(--hairline);
+  padding-top:24px;
+  font-family:var(--mono); font-size:11px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--dim);
+}
+.f-grid ul{ list-style:none; display:flex; gap:24px; }
+.f-grid a{ padding:10px 0; transition:color .3s; }
+.f-grid a:hover{ color:var(--gold); }
+#clock b{ color:var(--bone); font-weight:400; }
+
+/* ============================================================
+   REVEAL DEFAULTS (JS removes; no-JS stays visible)
+   ============================================================ */
+.js .reveal{ opacity:0; transform:translateY(42px); }
+.js.reduced .reveal{ opacity:1; transform:none; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:900px){
+  .loom-steps{ grid-template-columns:repeat(2,1fr); row-gap:36px; }
+}
+@media (max-width:760px){
+  h1{ font-size:clamp(52px,16.5vw,96px); }
+  .hero-foot{ grid-template-columns:1fr; }
+  .hero-meta{ justify-content:flex-start; }
+  .scroll-cue{ display:none; }
+  nav ul li:nth-child(2){ display:none; }
+  .project{ grid-template-columns:minmax(0,1fr) 84px; }
+  .project p.blurb{ display:none; }
+}
+@media (max-width:520px){
+  .loom-steps{ grid-template-columns:1fr; }
+  .f-grid ul{ flex-wrap:wrap; gap:14px 22px; }
+}
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{ animation-duration:.001s!important; transition-duration:.001s!important; }
+}
+</style>
+</head>
+<body class="no-js">
+<script>document.body.classList.replace('no-js','js');</script>
+
+<!-- LOADER -->
+<div id="loader" aria-hidden="true">
+  <div class="loom-row">
+    <span class="loom-word">Warping the loom</span>
+    <span class="count"><em id="pct">0</em></span>
+  </div>
+  <div class="thread-track"><div class="thread-fill" id="threadFill"></div></div>
+</div>
+
+<!-- THREE.JS LOOM -->
+<canvas id="loom"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#top">SENA·B<sup>©26</sup></a>
+  <ul>
+    <li><a href="#work">Work</a></li>
+    <li><a href="#practice">Practice</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<header id="top">
+  <p class="hero-eyebrow reveal-none">Sena Bekele — Product &amp; Interface Designer</p>
+  <h1 aria-label="Sena Bekele, interface weaver">
+    <span class="h-line"><span class="h-inner">Inter&shy;face</span></span>
+    <span class="h-line"><span class="h-inner outline">Weaver<span class="tick">.</span></span></span>
+  </h1>
+  <div class="hero-foot">
+    <p>I design calm, durable software for <b>fintech, logistics and culture</b> — research-led, systems-built, prototyped until it persuades. From Addis Ababa, for everywhere.</p>
+    <div class="hero-meta">
+      <span><span class="dot"></span>Available <b>Q3 ’26</b></span>
+      <span>ADD <b id="heroClock">--:--</b></span>
+      <span>UTC<b>+3</b></span>
+    </div>
+  </div>
+  <span class="scroll-cue" aria-hidden="true">Scroll</span>
+</header>
+
+<!-- WORK -->
+<section id="work">
+  <div class="sec-head">
+    <h2>Selected Work</h2>
+    <span class="kicker"><i>04</i> case studies · 2024 — 2026</span>
+  </div>
+
+  <article class="project reveal" tabindex="0">
+    <div>
+      <div class="p-meta"><span class="yr">2026</span><span>Fintech</span><span>Mobile · Design system</span></div>
+      <h3>Lomi Pay</h3>
+      <p class="blurb">Rebuilt checkout and KYC for a merchant-payments app — onboarding drop-off cut nearly in half across 12k street-level merchants.</p>
+    </div>
+    <div class="plate" aria-hidden="true">
+      <svg viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg">
+        <rect width="90" height="120" fill="#241d3e"/>
+        <circle cx="45" cy="60" r="34" fill="none" stroke="#e2a93e" stroke-width="1.4"/>
+        <circle cx="45" cy="60" r="24" fill="none" stroke="#e2a93e" stroke-width="1" opacity=".55"/>
+        <circle cx="45" cy="60" r="14" fill="none" stroke="#c4513a" stroke-width="1.4"/>
+        <circle cx="45" cy="60" r="4" fill="#ece5d8"/>
+      </svg>
+    </div>
+  </article>
+
+  <article class="project reveal" tabindex="0">
+    <div>
+      <div class="p-meta"><span class="yr">2025</span><span>Logistics</span><span>Ops dashboard</span></div>
+      <h3>Mesh Routes</h3>
+      <p class="blurb">A dispatch console for cross-border freight — live exception triage that dispatchers learned in one shift, not one week.</p>
+    </div>
+    <div class="plate" aria-hidden="true">
+      <svg viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg">
+        <rect width="90" height="120" fill="#241d3e"/>
+        <path d="M12 102 L34 64 L52 78 L78 22" fill="none" stroke="#e2a93e" stroke-width="1.6"/>
+        <path d="M12 88 L40 48 L60 60 L78 38" fill="none" stroke="#8d86a3" stroke-width="1" opacity=".6"/>
+        <circle cx="34" cy="64" r="3" fill="#c4513a"/>
+        <circle cx="78" cy="22" r="3" fill="#ece5d8"/>
+      </svg>
+    </div>
+  </article>
+
+  <article class="project reveal" tabindex="0">
+    <div>
+      <div class="p-meta"><span class="yr">2025</span><span>Culture</span><span>Streaming · Brand UI</span></div>
+      <h3>Zema</h3>
+      <p class="blurb">Music streaming tuned for East African artists — offline-first playback, lyric translation, and a royalties view artists actually trust.</p>
+    </div>
+    <div class="plate" aria-hidden="true">
+      <svg viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg">
+        <rect width="90" height="120" fill="#241d3e"/>
+        <g stroke="#e2a93e" stroke-width="1.6">
+          <line x1="18" y1="48" x2="18" y2="72"/><line x1="28" y1="36" x2="28" y2="84"/>
+          <line x1="38" y1="52" x2="38" y2="68"/><line x1="48" y1="28" x2="48" y2="92" stroke="#c4513a"/>
+          <line x1="58" y1="44" x2="58" y2="76"/><line x1="68" y1="54" x2="68" y2="66" stroke="#ece5d8"/>
+        </g>
+      </svg>
+    </div>
+  </article>
+
+  <article class="project reveal" tabindex="0">
+    <div>
+      <div class="p-meta"><span class="yr">2024</span><span>Travel</span><span>Service design</span></div>
+      <h3>Kelal Air</h3>
+      <p class="blurb">Self-serve rebooking for a regional airline — turning the worst day of a trip into a three-tap recovery flow.</p>
+    </div>
+    <div class="plate" aria-hidden="true">
+      <svg viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg">
+        <rect width="90" height="120" fill="#241d3e"/>
+        <path d="M14 92 Q45 18 76 80" fill="none" stroke="#e2a93e" stroke-width="1.6" stroke-dasharray="4 5"/>
+        <circle cx="14" cy="92" r="3.5" fill="#c4513a"/>
+        <circle cx="76" cy="80" r="3.5" fill="#ece5d8"/>
+        <path d="M42 50 l8 -4 -2 8 z" fill="#e2a93e"/>
+      </svg>
+    </div>
+  </article>
+
+  <p class="work-cta reveal">Full case studies on request — <a href="mailto:hello@senabekele.design">ask for the deck</a></p>
+</section>
+
+<!-- PRACTICE -->
+<section id="practice">
+  <div class="sec-head">
+    <h2>The Practice</h2>
+    <span class="kicker">How the work gets made</span>
+  </div>
+
+  <p class="manifesto" id="manifesto">
+    Good interfaces don’t shout. They hold the <span class="accent">thread</span> between what people need and what systems can do — and never let it snap.
+  </p>
+
+  <div class="loom-steps">
+    <div class="step reveal">
+      <span class="s-no">I — Listen</span>
+      <h4>Research</h4>
+      <p>Field interviews, support logs, analytics. The brief is rewritten by what users actually do.</p>
+    </div>
+    <div class="step reveal">
+      <span class="s-no">II — Structure</span>
+      <h4>Architecture</h4>
+      <p>Flows, models, naming. The unglamorous map that makes every later screen obvious.</p>
+    </div>
+    <div class="step reveal">
+      <span class="s-no">III — Weave</span>
+      <h4>Interface</h4>
+      <p>Design systems and high-fidelity prototypes — motion included, tested on real devices.</p>
+    </div>
+    <div class="step reveal">
+      <span class="s-no">IV — Hand-off</span>
+      <h4>Build support</h4>
+      <p>Tokens, specs and pairing with engineers until shipped matches designed.</p>
+    </div>
+  </div>
+
+  <div class="tools reveal" aria-label="Capabilities">
+    <span>Product design</span><span>Design systems</span><span>UX research</span>
+    <span>Prototyping</span><span>Motion</span><span>Figma</span><span>Framer</span>
+    <span>Webflow</span><span>Design tokens</span><span>Accessibility</span>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <p class="f-kicker">New projects · Q3 2026</p>
+  <h2 class="f-title reveal">Have a<br /><em>loose thread?</em></h2>
+  <a class="email-btn magnetic" href="mailto:hello@senabekele.design">
+    hello@senabekele.design
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+  </a>
+  <div class="f-grid">
+    <span>© 2026 Sena Bekele — Addis Ababa</span>
+    <span id="clock">Local <b>--:--</b></span>
+    <ul>
+      <li><a href="#" rel="noopener">Dribbble</a></li>
+      <li><a href="#" rel="noopener">LinkedIn</a></li>
+      <li><a href="#" rel="noopener">Read.cv</a></li>
+      <li><a href="#top">Top ↑</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var isMobile = window.matchMedia("(max-width: 760px)").matches;
+  var hasGSAP = typeof gsap !== "undefined";
+  if (reduced) document.body.classList.add("reduced");
+  if (hasGSAP && typeof ScrollTrigger !== "undefined") gsap.registerPlugin(ScrollTrigger);
+
+  /* ----------------------------------------------------------
+     CLOCKS — Addis Ababa local time
+  ---------------------------------------------------------- */
+  function tick() {
+    try {
+      var t = new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit", minute: "2-digit", timeZone: "Africa/Addis_Ababa"
+      }).format(new Date());
+      var a = document.getElementById("heroClock");
+      var b = document.querySelector("#clock b");
+      if (a) a.textContent = t;
+      if (b) b.textContent = t + " EAT";
+    } catch (e) { /* Intl unavailable: leave placeholders */ }
+  }
+  tick(); setInterval(tick, 30000);
+
+  /* ----------------------------------------------------------
+     THREE.JS — "Night Loom": a field of woven threads
+  ---------------------------------------------------------- */
+  var loom = null;
+  (function initLoom() {
+    if (typeof THREE === "undefined") { document.getElementById("loom").style.display = "none"; return; }
+    var canvas = document.getElementById("loom");
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch (e) { canvas.style.display = "none"; return; }
+
+    var DPR = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+    renderer.setPixelRatio(DPR);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 10);
+    camera.position.z = 2.1;
+
+    var THREADS = isMobile ? 42 : 72;
+    var SEGS = isMobile ? 80 : 150;
+    var verts = THREADS * SEGS * 2;
+    var positions = new Float32Array(verts * 3);
+    var seeds = new Float32Array(verts);
+
+    var i = 0;
+    for (var t = 0; t < THREADS; t++) {
+      var y = (t / (THREADS - 1)) * 2 - 1;
+      var seed = Math.random();
+      for (var s = 0; s < SEGS; s++) {
+        var x0 = (s / SEGS) * 2 - 1;
+        var x1 = ((s + 1) / SEGS) * 2 - 1;
+        positions[i * 3] = x0; positions[i * 3 + 1] = y; positions[i * 3 + 2] = 0;
+        seeds[i] = seed; i++;
+        positions[i * 3] = x1; positions[i * 3 + 1] = y; positions[i * 3 + 2] = 0;
+        seeds[i] = seed; i++;
+      }
+    }
+
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+
+    var uniforms = {
+      uTime:   { value: 0 },
+      uMouse:  { value: new THREE.Vector2(0, 0) },
+      uReveal: { value: 0 },
+      uDim:    { value: new THREE.Color("#5d5478") },
+      uGold:   { value: new THREE.Color("#e2a93e") },
+      uMadder: { value: new THREE.Color("#c4513a") }
+    };
+
+    var mat = new THREE.ShaderMaterial({
+      uniforms: uniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: [
+        "uniform float uTime;",
+        "uniform vec2 uMouse;",
+        "uniform float uReveal;",
+        "attribute float aSeed;",
+        "varying float vGlow;",
+        "varying float vSeed;",
+        "varying float vX;",
+        "void main(){",
+        "  vec3 p = position;",
+        "  float t = uTime;",
+        "  float w = sin(p.x*2.3 + t*0.55 + aSeed*6.2831)*0.42",
+        "          + sin(p.x*5.1 - t*0.33 + aSeed*12.0)*0.21",
+        "          + sin(p.x*9.7 + t*0.21 + p.y*4.0)*0.08;",
+        "  float d = distance(vec2(p.x, p.y*1.6), vec2(uMouse.x, uMouse.y*1.6));",
+        "  float ripple = exp(-d*d*5.0) * sin(d*13.0 - t*3.2) * 0.6;",
+        "  float amp = mix(0.14, 0.34, aSeed) * uReveal;",
+        "  p.y += (w + ripple) * amp;",
+        "  p.z += w * 0.18 * uReveal;",
+        "  vGlow = clamp(abs(w + ripple) * 1.25, 0.0, 1.0);",
+        "  vSeed = aSeed;",
+        "  vX = position.x;",
+        "  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);",
+        "}"
+      ].join("\n"),
+      fragmentShader: [
+        "uniform vec3 uDim;",
+        "uniform vec3 uGold;",
+        "uniform vec3 uMadder;",
+        "uniform float uReveal;",
+        "varying float vGlow;",
+        "varying float vSeed;",
+        "varying float vX;",
+        "void main(){",
+        "  vec3 col = mix(uDim, uGold, smoothstep(0.80, 0.86, vSeed));",
+        "  col = mix(col, uMadder, smoothstep(0.93, 0.97, vSeed));",
+        "  float edge = 1.0 - smoothstep(0.55, 1.0, abs(vX));",
+        "  float a = (0.10 + vGlow * 0.55) * edge * uReveal;",
+        "  gl_FragColor = vec4(col, a);",
+        "}"
+      ].join("\n")
+    });
+
+    var lines = new THREE.LineSegments(geo, mat);
+    scene.add(lines);
+
+    function fit() {
+      var w = window.innerWidth, h = window.innerHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      var halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
+      var halfW = halfH * camera.aspect;
+      lines.scale.set(halfW * 1.15, halfH * 1.05, 1);
+    }
+    fit();
+
+    var mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+    window.addEventListener("pointermove", function (e) {
+      mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.ty = -((e.clientY / window.innerHeight) * 2 - 1);
+    }, { passive: true });
+
+    var running = true, raf = null, start = performance.now();
+    function frame(now) {
+      raf = null;
+      uniforms.uTime.value = (now - start) / 1000;
+      mouse.x += (mouse.tx - mouse.x) * 0.06;
+      mouse.y += (mouse.ty - mouse.y) * 0.06;
+      uniforms.uMouse.value.set(mouse.x, mouse.y);
+      renderer.render(scene, camera);
+      if (running && !reduced) raf = requestAnimationFrame(frame);
+    }
+
+    // pause when hero is far off-screen or tab hidden
+    var hero = document.querySelector("header");
+    function visibility() {
+      var r = hero.getBoundingClientRect();
+      var visible = r.bottom > -window.innerHeight * 0.4 && !document.hidden;
+      if (visible && !running) { running = true; if (!raf) raf = requestAnimationFrame(frame); }
+      else if (!visible) { running = false; }
+      // soften the field as you scroll into work
+      var fade = Math.max(0, Math.min(1, r.bottom / Math.max(1, r.height)));
+      canvas.style.opacity = (0.25 + fade * 0.75).toFixed(3);
+    }
+    window.addEventListener("scroll", visibility, { passive: true });
+    document.addEventListener("visibilitychange", visibility);
+
+    var rT;
+    window.addEventListener("resize", function () {
+      clearTimeout(rT); rT = setTimeout(fit, 120);
+    });
+
+    if (reduced) { uniforms.uReveal.value = 1; renderer.render(scene, camera); }
+    else { raf = requestAnimationFrame(frame); }
+
+    loom = { uniforms: uniforms };
+  })();
+
+  /* ----------------------------------------------------------
+     INTRO — loader counts, threads pull taut, hero rises
+  ---------------------------------------------------------- */
+  var loader = document.getElementById("loader");
+  var pct = document.getElementById("pct");
+
+  function showEverything() {
+    loader.style.display = "none";
+    document.querySelector("nav").style.opacity = 1;
+    document.querySelectorAll(".reveal").forEach(function (el) {
+      el.style.opacity = 1; el.style.transform = "none";
+    });
+    if (loom) loom.uniforms.uReveal.value = 1;
+  }
+
+  if (!hasGSAP || reduced) {
+    showEverything();
+  } else {
+    var heroInners = document.querySelectorAll("h1 .h-inner");
+    gsap.set(heroInners, { yPercent: 115 });
+    gsap.set(".hero-eyebrow, .hero-foot, .scroll-cue", { autoAlpha: 0, y: 24 });
+
+    var n = { v: 0 };
+    var tl = gsap.timeline({ defaults: { ease: "power3.inOut" } });
+    tl.to(n, {
+        v: 100, duration: 1.4, ease: "power2.inOut",
+        onUpdate: function () { pct.textContent = Math.round(n.v); }
+      })
+      .to("#threadFill", { scaleX: 1, duration: 1.4, ease: "power2.inOut" }, 0)
+      .to(loader, { yPercent: -100, duration: 0.9, ease: "power4.inOut" }, "+=0.15")
+      .set(loader, { display: "none" })
+      .to(heroInners, { yPercent: 0, duration: 1.2, ease: "power4.out", stagger: 0.12 }, "-=0.55")
+      .to(loom ? loom.uniforms.uReveal : {}, loom ? { value: 1, duration: 2.2, ease: "power2.out" } : { duration: 0.01 }, "-=1.1")
+      .to(".hero-eyebrow, .hero-foot, .scroll-cue", { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.08 }, "-=1.4")
+      .to("nav", { opacity: 1, duration: 0.8 }, "-=0.9");
+
+    /* --------------------------------------------------------
+       SCROLL REVEALS
+    -------------------------------------------------------- */
+    gsap.utils.toArray(".reveal").forEach(function (el) {
+      gsap.fromTo(el, { opacity: 0, y: 42 }, {
+        opacity: 1, y: 0, duration: 1, ease: "power3.out",
+        scrollTrigger: { trigger: el, start: "top 88%", once: true }
+      });
+    });
+
+    // manifesto: word-by-word, scrubbed with scroll
+    var man = document.getElementById("manifesto");
+    var nodes = Array.prototype.slice.call(man.childNodes);
+    man.textContent = "";
+    nodes.forEach(function (node) {
+      if (node.nodeType === 3) {
+        node.textContent.split(/\s+/).forEach(function (wd) {
+          if (!wd) return;
+          var s = document.createElement("span");
+          s.className = "w"; s.textContent = wd;
+          man.appendChild(s); man.appendChild(document.createTextNode(" "));
+        });
+      } else if (node.nodeType === 1) {
+        node.classList.add("w");
+        man.appendChild(node); man.appendChild(document.createTextNode(" "));
+      }
+    });
+    gsap.to("#manifesto .w", {
+      opacity: 1, stagger: 0.06, ease: "none",
+      scrollTrigger: { trigger: man, start: "top 80%", end: "bottom 45%", scrub: true }
+    });
+
+    // big footer title drifts up slightly (parallax)
+    gsap.fromTo(".f-title", { y: 70 }, {
+      y: 0, ease: "none",
+      scrollTrigger: { trigger: "footer", start: "top 90%", end: "top 30%", scrub: true }
+    });
+  }
+
+  /* ----------------------------------------------------------
+     MAGNETIC BUTTON (pointer devices only)
+  ---------------------------------------------------------- */
+  if (hasGSAP && !reduced && window.matchMedia("(hover:hover)").matches) {
+    document.querySelectorAll(".magnetic").forEach(function (el) {
+      var xTo = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3" });
+      var yTo = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3" });
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        xTo((e.clientX - (r.left + r.width / 2)) * 0.35);
+        yTo((e.clientY - (r.top + r.height / 2)) * 0.35);
+      });
+      el.addEventListener("pointerleave", function () { xTo(0); yTo(0); });
+    });
+  }
+})();
+</script>
+</body>
+</html>
